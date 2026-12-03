@@ -1,0 +1,10 @@
+numpy
+opencv-python-headless
+pillow
+requests
+gspread
+google-auth
+paho-mqtt
+# TFLite runtime for YOLO: ai-edge-litert has wheels for Windows/macOS/Linux.
+# On Termux use `pip install tflite-runtime` instead (see README).
+ai-edge-litert; platform_system != "Android"

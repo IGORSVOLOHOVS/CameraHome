@@ -8,6 +8,12 @@ import logger_db
 import google_sheets
 from telegram_bot import TelegramBot
 
+if "--demo" in sys.argv:
+    config.DEMO = True
+if config.DEMO:
+    # Keep demo metrics apart from the real measurement history
+    logger_db.DB_FILE = "demo_metrics.db"
+
 # Initialize database
 logger_db.init_db()
 
@@ -74,12 +80,25 @@ def handle_simulation_toggle():
     last_measurement_time = 0
     print(f"[INFO] Simulation mode toggled. Current state: {config.SIMULATION}")
 
+def run_demo():
+    """One offline measurement on the synthetic sample: no Telegram, Google, camera or network."""
+    import shutil
+    print("[DEMO] Offline demo mode: no Telegram, Google Sheets, camera or network needed.")
+    if not run_measurement():
+        return 1
+    shutil.copyfile("snap.jpg", config.DEMO_OUTPUT)
+    print(f"[DEMO] Annotated image saved to {os.path.abspath(config.DEMO_OUTPUT)}")
+    return 0
+
 def main():
     global bot, last_measurement_time
     
     print("=" * 50)
     print("🌱 PLANT GROWTH MONITORING FOR TERMUX STARTING 🌱")
     print("=" * 50)
+    
+    if config.DEMO:
+        sys.exit(run_demo())
     
     # Setup Telegram Bot
     if not config.TELEGRAM_TOKEN:
