@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import numpy as np
 import cv2
@@ -8,13 +9,21 @@ import config
 try:
     import tflite_runtime.interpreter as tflite
 except ImportError:
-    import tensorflow.lite as tflite
+    try:
+        import ai_edge_litert.interpreter as tflite  # LiteRT wheels (Windows/macOS/Linux)
+    except ImportError:
+        try:
+            import tensorflow.lite as tflite
+        except ImportError:
+            tflite = None
 
 class PlantAnalyzer:
     def __init__(self, model_path=config.MODEL_PATH):
         self.model_path = model_path
         self.interpreter = None
-        if os.path.exists(model_path):
+        if tflite is None:
+            print("[WARN] No TFLite runtime installed (tflite-runtime / ai-edge-litert / tensorflow); YOLO disabled")
+        elif os.path.exists(model_path):
             try:
                 self.interpreter = tflite.Interpreter(model_path=model_path)
                 self.interpreter.allocate_tensors()
@@ -27,6 +36,14 @@ class PlantAnalyzer:
     def capture_photo(self, output_path="snap.jpg"):
         if os.path.exists(output_path):
             os.remove(output_path)
+        if config.DEMO:
+            # Demo mode: use the bundled synthetic sample instead of the phone camera
+            if not os.path.exists(config.SAMPLE_IMAGE):
+                print(f"[ERROR] Demo sample image not found at {config.SAMPLE_IMAGE}")
+                return False
+            shutil.copyfile(config.SAMPLE_IMAGE, output_path)
+            print(f"[DEMO] Using sample image {config.SAMPLE_IMAGE} instead of the camera")
+            return True
         try:
             cmd = ["termux-camera-photo", "-c", str(config.CAMERA_ID), output_path]
             subprocess.run(cmd, timeout=15, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

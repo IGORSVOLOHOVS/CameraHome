@@ -25,6 +25,9 @@ def upload_to_drive(file_path, filename):
     Uploads a file to Catbox.moe and returns a public URL.
     This bypasses Google Drive Service Account quota limits completely.
     """
+    if config.DEMO:
+        print(f"[DEMO] Skipping photo upload of {filename} (offline demo)")
+        return None
     try:
         from PIL import Image
         # Compress image to prevent network timeouts
@@ -61,6 +64,9 @@ def sync_to_sheets():
     """
     Fetches pending metrics from local database and appends them to Google Sheets.
     """
+    if config.DEMO:
+        print("[DEMO] Skipping Google Sheets sync (offline demo)")
+        return False, 0
     if not config.SPREADSHEET_ID:
         print("[INFO] SPREADSHEET_ID not configured in .env. Skipping Google Sheets sync.")
         return False, 0

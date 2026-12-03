@@ -9,3 +9,5 @@ __pycache__/
 *.pyc
 credentials.json
 *.db
+out.jpg
+.venv/
